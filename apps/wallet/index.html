@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QORVEX Wallet</title>
+    <meta name="description" content="QORVEX test wallet: post-quantum ML-DSA-65 keys generated and used entirely in your browser. Test coins only." />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">Q</span>
+        <span class="brand-name">QORVEX<small>wallet</small></span>
+      </div>
+      <div class="spacer"></div>
+      <span id="chain-badge" class="badge">connecting…</span>
+      <form class="rpc" id="rpc-form" autocomplete="off">
+        <input id="rpc" class="rpc-input" spellcheck="false" placeholder="http://127.0.0.1:8545" />
+        <button class="btn btn-small" type="submit">Connect</button>
+      </form>
+    </header>
+
+    <div id="status" class="status" hidden></div>
+
+    <main class="view">
+      <section class="intro">
+        <h1>Test wallet</h1>
+        <p>
+          Keys are post-quantum <strong>ML-DSA-65</strong> (NIST FIPS 204), generated in this browser.
+          Your secret key is encrypted with your password before it is stored, and it is never sent to a node.
+        </p>
+        <p class="warnbox">
+          <strong>Test coins only.</strong> This software has not been audited. Do not store anything valuable.
+          Losing the password or clearing browser data loses the wallet — download an encrypted backup.
+        </p>
+      </section>
+
+      <!-- Unlock an existing wallet -->
+      <section class="panel" id="unlock-panel" hidden>
+        <h2>Unlock a saved wallet</h2>
+        <div class="field">
+          <label for="unlock-address">Wallet</label>
+          <select id="unlock-address"></select>
+        </div>
+        <div class="field">
+          <label for="unlock-password">Password</label>
+          <input id="unlock-password" type="password" autocomplete="current-password" />
+        </div>
+        <div class="row">
+          <button class="btn" id="unlock-button" type="button">Unlock</button>
+          <label class="btn btn-ghost file-button">
+            Import keystore
+            <input id="import-file" type="file" accept="application/json" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel empty-panel" id="no-keystores" hidden>
+        <h2>No wallets in this browser</h2>
+        <p class="muted">Create one below, or import an encrypted keystore backup.</p>
+        <label class="btn btn-ghost file-button">
+          Import keystore
+          <input id="import-file-2" type="file" accept="application/json" />
+        </label>
+      </section>
+
+      <!-- Create -->
+      <section class="panel" id="create-panel">
+        <h2>Create a wallet</h2>
+        <p class="muted">
+          The password encrypts your key on this device (PBKDF2-SHA-256, 600,000 iterations, AES-256-GCM).
+          There is no password reset: nobody, including us, can recover it.
+        </p>
+        <div class="field">
+          <label for="create-password">Password (at least 8 characters)</label>
+          <input id="create-password" type="password" autocomplete="new-password" />
+        </div>
+        <div class="field">
+          <label for="create-password-confirm">Repeat password</label>
+          <input id="create-password-confirm" type="password" autocomplete="new-password" />
+        </div>
+        <button class="btn" id="create-button" type="button">Generate post-quantum wallet</button>
+      </section>
+
+      <!-- Wallet -->
+      <section class="panel" id="wallet-panel" hidden>
+        <div class="panel-head">
+          <h2>Your wallet</h2>
+          <div class="row">
+            <button class="btn btn-small btn-ghost" id="refresh-button" type="button">Refresh</button>
+            <button class="btn btn-small btn-ghost" id="download-button" type="button">Backup</button>
+            <button class="btn btn-small btn-ghost" id="forget-button" type="button">Delete</button>
+            <button class="btn btn-small" id="lock-button" type="button">Lock</button>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="label">Address</div>
+            <div class="value mono small" id="wallet-address"></div>
+            <div class="hint" id="wallet-scheme"></div>
+          </div>
+          <div class="card">
+            <div class="label">Balance</div>
+            <div class="value accent" id="wallet-balance">0 QVX</div>
+            <div class="hint">next nonce: <span id="wallet-nonce">0</span></div>
+          </div>
+          <div class="card">
+            <div class="label">Keys</div>
+            <div class="value mono small" id="wallet-keys"></div>
+            <div class="hint">secret key stays in this tab</div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Send test coins</h2>
+        <form id="send-form" class="send-form">
+          <div class="field">
+            <label for="send-to">Recipient address</label>
+            <input id="send-to" placeholder="qvx1…" spellcheck="false" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="send-amount">Amount (QVX)</label>
+              <input id="send-amount" placeholder="1.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="send-fee">Fee (QVX)</label>
+              <input id="send-fee" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="send-memo">Memo (optional, public, max 128 bytes)</label>
+            <input id="send-memo" placeholder="hello" />
+          </div>
+          <button class="btn" type="submit">Sign &amp; send</button>
+        </form>
+        <div id="tx-result" hidden></div>
+
+        <h2 class="section-title">History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Transaction</th><th>Direction</th><th>Counterparty</th><th class="num">Amount</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>QORVEX wallet · experimental · <span id="keystore-count">0</span> saved wallet(s) in this browser</span>
+      <span class="muted">Secret keys are never uploaded or transmitted.</span>
+    </footer>
+
+    <script type="module" src="./dist/main.js"></script>
+  </body>
+</html>

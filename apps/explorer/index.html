@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QORVEX Explorer</title>
+    <meta
+      name="description"
+      content="QORVEX block explorer. Experimental post-quantum Layer 1 test network. Test coins only."
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#/">
+        <span class="brand-mark">Q</span>
+        <span class="brand-name">QORVEX<small>explorer</small></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#/" data-route="/">Dashboard</a>
+        <a href="#/blocks" data-route="/blocks">Blocks</a>
+        <a href="#/transactions" data-route="/transactions">Transactions</a>
+        <a href="#/validators" data-route="/validators">Validators</a>
+        <a href="#/network" data-route="/network">Network</a>
+      </nav>
+      <form class="rpc" id="rpc-form" autocomplete="off">
+        <label for="rpc-input" class="rpc-label">node</label>
+        <input id="rpc-input" class="rpc-input" spellcheck="false" placeholder="http://127.0.0.1:8545" />
+        <button class="btn btn-small" type="submit">Connect</button>
+      </form>
+    </header>
+
+    <div id="banner" class="banner" hidden></div>
+
+    <main class="view" id="view">
+      <div class="loading">Loading chain data…</div>
+    </main>
+
+    <footer class="footer">
+      <span>QORVEX · experimental Layer 1 · post-quantum signatures (ML-DSA-65) · BFT finality</span>
+      <span class="muted">Test coins only. No monetary value. Not independently audited.</span>
+    </footer>
+
+    <script src="./assets/app.js"></script>
+  </body>
+</html>

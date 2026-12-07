@@ -1,0 +1,22 @@
+{
+  "name": "qorvex-wallet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QORVEX test wallet: browser-generated post-quantum keys, client-side signing, encrypted keystore",
+  "license": "MIT",
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "dev": "bun run scripts/build.ts && bun run scripts/serve.ts",
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.0.1",
+    "@noble/post-quantum": "^0.7.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.3"
+  }
+}

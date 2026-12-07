@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, tests and builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Cryptographic self-test
+        run: bun run qvx selftest
+
+      - name: Automated tests
+        run: bun test
+
+      - name: Build the wallet app
+        run: bun run --cwd apps/wallet build
+
+      - name: Check no key material was committed
+        run: |
+          if git ls-files | grep -Ei '(^|/)(wallets?|keystores?|secrets?)(/|\.json|$)' | grep -v 'apps/wallet/src' ; then
+            echo "Refusing: a wallet or keystore file appears to be tracked."
+            exit 1
+          fi
+          echo "No key files tracked."

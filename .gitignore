@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Local chain data and keys — NEVER commit these
+data/
+testnet-data/
+*.pid
+*.log
+
+# Build output
+apps/explorer/dist/
+apps/wallet/dist/
+dist/
+*.tsbuildinfo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore*.json
+wallet*.json
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Test and coverage output
+coverage/
+.tmp/

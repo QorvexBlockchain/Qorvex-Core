@@ -1,0 +1,11 @@
+{
+  "name": "qorvex-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "QORVEX block explorer - static, no build step, reads real node data",
+  "license": "MIT",
+  "scripts": {
+    "serve": "bun run scripts/serve.ts"
+  }
+}
